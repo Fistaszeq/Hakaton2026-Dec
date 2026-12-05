@@ -1,0 +1,2 @@
+[console_scripts]
+binin = src.main:main
