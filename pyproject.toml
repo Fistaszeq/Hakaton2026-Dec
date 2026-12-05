@@ -9,6 +9,8 @@ dependencies = [
     "unicorn",
     "lief",
     "capstone",
+    "graphviz",
+    "pillow"
 ]
 
 [project.scripts]
