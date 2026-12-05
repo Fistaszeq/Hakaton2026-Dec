@@ -34,7 +34,6 @@ class GraphMapper:
         self, function: Function, blocks: list[BasicBlock]
     ) -> FunctionGraphDTO:
         valid_block_ids = {b.id for b in blocks}
-
         graph_blocks = [self._map_block(b) for b in blocks]
         graph_edges = self._extract_edges(blocks, valid_block_ids)
 
@@ -46,18 +45,22 @@ class GraphMapper:
         )
 
     def _map_block(self, block: BasicBlock) -> GraphBlockDTO:
-        if self.human_readable:
-            text = self._format_human(block.instructions)
-        else:
-            text = "\n".join(
-                f"0x{i.address:x}: {i.mnemonic} {i.op_str}".rstrip()
-                for i in block.instructions
-            )
+        lines: list[str] = []
+        for insn in block.instructions:
+            asm_part = f"0x{insn.address:x}: {insn.mnemonic} {insn.op_str}".rstrip()
+            if self.human_readable:
+                pseudo = self._lift_single(insn)
+                if pseudo != f"{insn.mnemonic} {insn.op_str}".rstrip():
+                    lines.append(f"{asm_part}   ; {pseudo}")
+                else:
+                    lines.append(asm_part)
+            else:
+                lines.append(asm_part)
 
         return GraphBlockDTO(
             id=block.id,
             header=f"loc_{block.start_address:x}",
-            display_text=text,
+            display_text="\n".join(lines),
         )
 
     def _extract_edges(
@@ -94,32 +97,6 @@ class GraphMapper:
 
         return edges
 
-    def _format_human(self, instructions: list[Instruction]) -> str:
-        lines: list[str] = []
-        i = 0
-
-        while i < len(instructions):
-            curr = instructions[i]
-            nxt = instructions[i + 1] if i + 1 < len(instructions) else None
-
-            if (
-                curr.mnemonic == "cmp"
-                and nxt is not None
-                and nxt.mnemonic in CMP_CONDITIONS
-            ):
-                ops = self._split_ops(curr.op_str)
-                if len(ops) == 2:
-                    op_sym = CMP_CONDITIONS[nxt.mnemonic]
-                    target = self._format_jump_target(nxt.op_str)
-                    lines.append(f"if ({ops[0]} {op_sym} {ops[1]}) goto {target}")
-                    i += 2
-                    continue
-
-            lines.append(self._lift_single(curr))
-            i += 1
-
-        return "\n".join(lines)
-
     def _lift_single(self, insn: Instruction) -> str:
         m = insn.mnemonic.lower()
         ops = self._split_ops(insn.op_str)
@@ -132,24 +109,13 @@ class GraphMapper:
             return f"{ops[0]} += {ops[1]}"
         if m == "sub" and len(ops) == 2:
             return f"{ops[0]} -= {ops[1]}"
-        if m == "imul" and len(ops) == 2:
-            return f"{ops[0]} *= {ops[1]}"
         if m == "xor" and len(ops) == 2 and ops[0] == ops[1]:
             return f"{ops[0]} = 0"
-        if m == "inc" and len(ops) == 1:
-            return f"{ops[0]}++"
-        if m == "dec" and len(ops) == 1:
-            return f"{ops[0]}--"
         if m == "call" and len(ops) == 1:
             target = self._parse_target_address(ops[0])
             if target is not None:
                 name = self.symbol_map.get(target, f"sub_{target:x}")
                 return f"{name}()"
-            return f"call {ops[0]}"
-        if m in UNCONDITIONAL_JUMPS and len(ops) == 1:
-            return f"goto {self._format_jump_target(ops[0])}"
-        if m in CONDITIONAL_JUMPS and len(ops) == 1:
-            return f"if ({m}) goto {self._format_jump_target(ops[0])}"
         if m in {"ret", "retn"}:
             return "return rax"
 
@@ -165,7 +131,3 @@ class GraphMapper:
             return int(op_str.strip(), 16)
         except ValueError:
             return None
-
-    def _format_jump_target(self, op_str: str) -> str:
-        addr = self._parse_target_address(op_str)
-        return f"loc_{addr:x}" if addr is not None else op_str

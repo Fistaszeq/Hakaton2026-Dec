@@ -5,23 +5,26 @@ from .viewer_app import CFGViewerApp
 
 def otworz_okno_grafu(
     func_graph: FunctionGraphDTO,
-    execution_trace: list[int] | None = None,
-    available_functions: list[FunctionGraphDTO] | None = None
-) -> FunctionGraphDTO:
-    """
-    Otwiera okno podglądu i edycji grafu CFG.
-    Zwraca zaktualizowany obiekt FunctionGraphDTO po zamknięciu okna.
-    """
+    available_functions: list[FunctionGraphDTO] | None = None,
+    on_ready=None,
+    **kwargs,
+) -> None:
     root = tk.Tk()
-    app = CFGViewerApp(root, func_graph, execution_trace, available_functions)
+    app = CFGViewerApp(
+        root=root,
+        func_graph=func_graph,
+        available_functions=available_functions,
+        **kwargs,
+    )
+    if on_ready is not None:
+        root.after(50, lambda: on_ready(app))
     root.mainloop()
-    return app.func_graph
 
 
 __all__ = [
-    "otworz_okno_grafu",
     "CFGViewerApp",
     "FunctionGraphDTO",
     "GraphBlockDTO",
     "GraphEdgeDTO",
+    "otworz_okno_grafu",
 ]

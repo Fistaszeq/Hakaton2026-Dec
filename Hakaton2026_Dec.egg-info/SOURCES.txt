@@ -13,6 +13,7 @@ src/core/__init__.py
 src/core/binary_loader.py
 src/core/models.py
 src/engine/__init__.py
+src/engine/ptrace_engine.py
 src/gui/__init__.py
 src/gui/floating_picker.py
 src/gui/graph_renderer.py
