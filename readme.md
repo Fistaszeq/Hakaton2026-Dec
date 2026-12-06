@@ -10,13 +10,18 @@ Wymagania: Linux x86-64, Python 3.12, Tkinter, kompilator C++ oraz narzędzie `d
 z pakietu Graphviz.
 
 ```bash
-cd /home/fistaszeq/Hakaton2026-Dec
+git clone https://github.com/Fistaszeq/Hakaton2026-Dec
+cd Hakaton2026-Dec
 
-python3.12 -m venv .venv
-./.venv/bin/pip install -e .
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ./
+
 
 g++ -g -O0 tests/fixtures/code1.cpp -o tests/fixtures/code1.out
-./.venv/bin/binin tests/fixtures/code1.out
+binin tests/fixtures/code1.out
+
+
 ```
 
 Alternatywnie binarkę można otworzyć przyciskiem **Binarka** w aplikacji. Domyślna
