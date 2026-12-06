@@ -4,6 +4,10 @@ Narzędzie do interaktywnego debugowania 64-bitowych binarek ELF w systemie Linu
 kod maszynowy, tworzy graf przepływu sterowania (CFG), uruchamia program przez `ptrace`
 i pozwala obserwować instrukcje, rejestry i błędy w trakcie wykonywania.
 
+## Działanie Aplikacji
+
+![video](wyjscie.gif)
+
 ## Uruchomienie
 
 Wymagania: Linux x86-64, Python 3.12, Tkinter, kompilator C++ oraz narzędzie `dot`
